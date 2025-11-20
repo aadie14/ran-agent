@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAN Log Analysis AI Agent</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>📡 RAN Log Analysis AI Agent</h1>
+            <p class="subtitle">Intelligent insights from Radio Access Network logs</p>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Input Section -->
+            <div class="card input-section">
+                <h2>Log Input</h2>
+                
+                <!-- Options -->
+                <div class="options">
+                    <div class="option-group">
+                        <label for="layer-type">RAN Layer:</label>
+                        <select id="layer-type">
+                            <option value="all">All Layers</option>
+                            <option value="phy">Physical Layer (PHY)</option>
+                            <option value="mac">MAC Layer</option>
+                            <option value="rlc">RLC Layer</option>
+                            <option value="pdcp">PDCP Layer</option>
+                        </select>
+                    </div>
+                    
+                    <div class="option-group">
+                        <label for="analysis-type">Analysis Type:</label>
+                        <select id="analysis-type">
+                            <option value="quick">Quick Analysis</option>
+                            <option value="comprehensive" selected>Comprehensive</option>
+                            <option value="deep">Deep Analysis</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Upload File -->
+                <div class="upload-area">
+                    <label for="file-input" class="upload-label">
+                        <span class="upload-icon">📎</span>
+                        <span>Upload Log File</span>
+                    </label>
+                    <input type="file" id="file-input" accept=".log,.txt,.json" hidden>
+                </div>
+
+                <!-- Text Input -->
+                <div class="text-input-area">
+                    <label for="log-text">Or Paste Logs Here:</label>
+                    <textarea id="log-text" placeholder="Paste your RAN logs here...&#10;&#10;Example:&#10;[2024-01-15 10:30:15] [PHY] [INFO] Initializing physical layer&#10;[2024-01-15 10:30:16] [MAC] [INFO] Scheduling UE 1"></textarea>
+                </div>
+                <div class="query-area" style="margin-bottom: 20px;">
+                    <label for="user-query" style="display: block; font-weight: 600; margin-bottom: 8px; color: var(--text-secondary);">
+                        Ask a specific question (Optional):
+                    </label>
+                    <input type="text" id="user-query" 
+                           placeholder="e.g., Why did the handover fail? or What is the cause of the low throughput?"
+                           style="width: 100%; padding: 12px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 1rem;">
+                </div>
+
+                <div class="button-group">
+                <!-- Action Buttons -->
+                <div class="button-group">
+                    <button id="analyze-btn" class="btn btn-primary">
+                        <span class="btn-icon">🔍</span>
+                        Analyze Logs
+                    </button>
+                    <button id="sample-btn" class="btn btn-secondary">
+                        <span class="btn-icon">📋</span>
+                        Load Sample Logs
+                    </button>
+                    <button id="clear-btn" class="btn btn-secondary">
+                        <span class="btn-icon">🗑️</span>
+                        Clear
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loading Indicator -->
+            <div id="loading" class="loading hidden">
+                <div class="spinner"></div>
+                <p>Analyzing logs with AI...</p>
+            </div>
+
+            <!-- Results Section -->
+            <div id="results" class="results hidden">
+                <!-- Summary Card -->
+                <div class="card summary-card">
+                    <h2>📊 Analysis Summary</h2>
+                    <div id="summary-text" class="summary-text"></div>
+                    <div class="metrics-grid" id="metrics-grid"></div>
+                </div>
+
+                <!-- Insights Card -->
+                <div class="card insights-card">
+                    <h2>💡 AI-Generated Insights</h2>
+                    <div id="insights-content" class="insights-content"></div>
+                </div>
+
+                <!-- Key Findings -->
+                <div class="card findings-card">
+                    <h2>🔍 Key Findings</h2>
+                    <ul id="findings-list" class="findings-list"></ul>
+                </div>
+
+                <!-- Recommendations -->
+                <div class="card recommendations-card">
+                    <h2>💬 Recommendations</h2>
+                    <ul id="recommendations-list" class="recommendations-list"></ul>
+                </div>
+
+                <!-- Anomalies -->
+                <div class="card anomalies-card">
+                    <h2>⚠️ Anomalies Detected</h2>
+                    <div id="anomalies-content" class="anomalies-content"></div>
+                </div>
+
+                <!-- Performance Metrics -->
+                <div class="card metrics-card">
+                    <h2>📈 Performance Metrics</h2>
+                    <div class="chart-container">
+                        <canvas id="metrics-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>RAN Log Analysis AI Agent v1.0.0 | Powered by OpenAirInterface</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+

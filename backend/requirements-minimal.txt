@@ -1,0 +1,18 @@
+# Minimal requirements for testing without full LLM support
+# This allows the system to run in "mock" mode with structured insights
+
+# FastAPI and server (using latest versions with pre-built wheels for Python 3.13)
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+
+# Logging and utilities
+python-dateutil==2.8.2
+
+# Optional: For Ollama support (uncomment if using Ollama)
+# requests==2.31.0
+
+# Note: This setup uses mock insights (structured responses)
+# For real AI insights, install Ollama separately or install full requirements
+

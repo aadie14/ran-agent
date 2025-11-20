@@ -1,0 +1,25 @@
+# FastAPI and server
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+python-multipart==0.0.6
+pydantic==2.5.0
+
+# LLM Support (Hugging Face Transformers)
+# Note: For better performance, consider using Ollama instead
+transformers==4.35.0
+torch==2.1.0
+sentencepiece==0.1.99
+accelerate==0.24.1
+
+# Optional: Ollama client (uncomment if using Ollama)
+# requests==2.31.0
+
+# Logging and utilities
+python-dateutil==2.8.2
+
+# CORS support is built into FastAPI (no extra package needed)
+
+# Alternative: Use lighter dependencies for faster startup
+# For minimal setup, comment out transformers and torch above
+# and use only Ollama or a simpler LLM service
+
