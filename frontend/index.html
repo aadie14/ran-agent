@@ -68,6 +68,10 @@
                 </div>
 
                 <div class="button-group">
+                    <button id="simulate-btn" class="btn btn-primary" style="background-color: #8b5cf6;">
+                        <span class="btn-icon">🎮</span>
+                        Run Simulation
+                    </button>
                 <!-- Action Buttons -->
                 <div class="button-group">
                     <button id="analyze-btn" class="btn btn-primary">
@@ -94,6 +98,12 @@
             <!-- Results Section -->
             <div id="results" class="results hidden">
                 <!-- Summary Card -->
+                <div class="card chart-card">
+                    <h2>📉 Network Simulation Live Data</h2>
+                    <div class="chart-container" style="position: relative; height:300px; width:100%">
+                        <canvas id="simulation-chart"></canvas>
+                    </div>
+                </div>
                 <div class="card summary-card">
                     <h2>📊 Analysis Summary</h2>
                     <div id="summary-text" class="summary-text"></div>

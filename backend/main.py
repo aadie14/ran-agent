@@ -1,6 +1,6 @@
 """
 FastAPI Backend for RAN Log Analysis AI Agent
-Fixed: Ensures 'app' is defined before routes
+Fixed: Defines 'app' variable before using it in routes.
 """
 
 from fastapi import FastAPI, File, UploadFile, HTTPException
@@ -12,18 +12,20 @@ import logging
 from datetime import datetime
 import traceback
 
+# Import your custom modules
 from agent.ran_log_analyzer import RANLogAnalyzer
 from agent.llm_service import LLMService
 from agent.log_parser import LogParser
+from agent.ran_simulator import RANSimulator  # Added Simulator
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-# --- INITIALIZE APP HERE (Must be before routes) ---
+# --- 1. INITIALIZE APP (Must be first!) ---
 app = FastAPI(title="RAN Log Analysis AI Agent", version="1.0.0")
 
-# CORS middleware
+# --- 2. SETUP MIDDLEWARE ---
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -32,17 +34,18 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Initialize services
+# --- 3. INITIALIZE SERVICES ---
 llm_service = LLMService()
 log_parser = LogParser()
 ran_analyzer = RANLogAnalyzer(llm_service, log_parser)
+ran_simulator = RANSimulator()
 
-# Request Models
+# --- 4. DEFINE MODELS ---
 class LogRequest(BaseModel):
     logs: str
     layer_type: Optional[str] = "all"
     analysis_type: Optional[str] = "comprehensive"
-    user_query: Optional[str] = None  # Includes the new user query field
+    user_query: Optional[str] = None
 
 class AnalysisResponse(BaseModel):
     status: str
@@ -51,7 +54,7 @@ class AnalysisResponse(BaseModel):
     timestamp: str
     processed_logs_count: int
 
-# --- ROUTES ---
+# --- 5. DEFINE ROUTES ---
 
 @app.get("/")
 async def root():
@@ -63,7 +66,7 @@ async def analyze_logs(request: LogRequest):
     try:
         logger.info(f"Received analysis request. Query: {request.user_query}")
         
-        # Call analyzer synchronously (no await)
+        # Call analyzer synchronously
         result = ran_analyzer.analyze(
             logs=request.logs,
             layer_type=request.layer_type,
@@ -97,8 +100,6 @@ async def analyze_uploaded_file(
         
         logger.info(f"Processing uploaded file: {file.filename}")
         
-        # Call analyzer synchronously (no await)
-        # Note: File upload endpoint doesn't support custom query yet for simplicity
         result = ran_analyzer.analyze(
             logs=logs,
             layer_type=layer_type,
@@ -117,6 +118,21 @@ async def analyze_uploaded_file(
         logger.error(f"CRITICAL ERROR: {str(e)}")
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=f"Server Error: {str(e)}")
+
+@app.post("/api/simulate")
+async def run_simulation():
+    """Run a RAN network simulation"""
+    try:
+        logger.info("Starting simulation...")
+        result = ran_simulator.run_simulation(duration_seconds=20)
+        return {
+            "status": "success",
+            "logs": result["logs_text"],
+            "chart_data": result["chart_data"]
+        }
+    except Exception as e:
+        logger.error(f"Simulation failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/api/layers")
 async def get_supported_layers():

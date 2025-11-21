@@ -22,6 +22,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function setupEventListeners() {
     // Analyze button
+    document.getElementById('simulate-btn').addEventListener('click', handleSimulation);
+
     analyzeBtn.addEventListener('click', handleAnalyze);
     
     // Sample logs button
@@ -351,6 +353,103 @@ function displayChart(metrics, parsedData) {
                     ticks: {
                         stepSize: 1
                     }
+                }
+            }
+        }
+    });
+}
+async function handleSimulation() {
+    const loadingDiv = document.getElementById('loading');
+    const logTextArea = document.getElementById('log-text');
+
+    // Show loading
+    loadingDiv.classList.remove('hidden');
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/simulate`, {
+            method: 'POST'
+        });
+
+        if (!response.ok) throw new Error("Simulation failed");
+
+        const data = await response.json();
+
+        // 1. Populate the text area with the simulated logs
+        logTextArea.value = data.logs;
+
+        // 2. Show the results section so we can see the chart
+        document.getElementById('results').classList.remove('hidden');
+
+        // 3. Render the Line Chart
+        renderSimulationChart(data.chart_data);
+
+        // 4. Automatically analyze these new logs after a short delay
+        setTimeout(() => {
+            document.getElementById('analyze-btn').click();
+        }, 1000);
+
+    } catch (error) {
+        alert("Error running simulation: " + error.message);
+    } finally {
+        loadingDiv.classList.add('hidden');
+    }
+}
+
+function renderSimulationChart(chartData) {
+    const ctx = document.getElementById('simulation-chart').getContext('2d');
+
+    // Destroy old chart if exists
+    if (window.simChart) {
+        window.simChart.destroy();
+    }
+
+    window.simChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: chartData.labels,
+            datasets: [
+                {
+                    label: 'Throughput (Mbps)',
+                    data: chartData.throughput,
+                    borderColor: '#2563eb', // Blue
+                    backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                    yAxisID: 'y',
+                    tension: 0.4,
+                    fill: true
+                },
+                {
+                    label: 'SNR (dB)',
+                    data: chartData.snr,
+                    borderColor: '#10b981', // Green
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    yAxisID: 'y1',
+                    tension: 0.4,
+                    fill: true
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                mode: 'index',
+                intersect: false,
+            },
+            scales: {
+                y: {
+                    type: 'linear',
+                    display: true,
+                    position: 'left',
+                    title: { display: true, text: 'Throughput (Mbps)' }
+                },
+                y1: {
+                    type: 'linear',
+                    display: true,
+                    position: 'right',
+                    title: { display: true, text: 'SNR (dB)' },
+                    grid: {
+                        drawOnChartArea: false,
+                    },
                 }
             }
         }
